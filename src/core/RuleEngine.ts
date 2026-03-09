@@ -1,10 +1,29 @@
-import { RulesConfig, MergedRules, PatternRule, KeywordRule, StructureRule } from '../types';
+import { RulesConfig, MergedRules, PatternRule, KeywordRule, StructureRule, AuditCandidate } from '../types';
+
+export type RuleEngineMode = 'replace' | 'collect';
+
+export interface CollectionOptions {
+  contextLines?: number;
+  includeRuleMetadata?: boolean;
+}
+
+export interface CollectionResult {
+  candidates: AuditCandidate[];
+  originalContent: string;
+}
 
 export class RuleEngine {
   private rules: MergedRules;
+  private mode: RuleEngineMode;
+  private collectionOptions: CollectionOptions;
 
-  constructor(rules: MergedRules) {
+  constructor(rules: MergedRules, mode: RuleEngineMode = 'replace', options: CollectionOptions = {}) {
     this.rules = rules;
+    this.mode = mode;
+    this.collectionOptions = {
+      contextLines: options.contextLines ?? 5,
+      includeRuleMetadata: options.includeRuleMetadata ?? true,
+    };
   }
 
   static merge(...rulesConfigs: (RulesConfig | null | undefined)[]): MergedRules {
@@ -118,6 +137,140 @@ export class RuleEngine {
       totalReplacements,
       ruleHits: allHits,
     };
+  }
+
+  collectMatches(content: string, fileAbsolutePath: string, fileRelativePath: string): CollectionResult {
+    const candidates: AuditCandidate[] = [];
+    const lines = content.split('\n');
+    let candidateId = 1;
+
+    for (const rule of this.rules.patterns) {
+      const regex = new RegExp(rule.pattern, 'g');
+      const matches = this.findMatchesWithPosition(content, regex, lines);
+      
+      for (const match of matches) {
+        const candidate = this.createCandidate(
+          candidateId++,
+          match,
+          fileAbsolutePath,
+          fileRelativePath,
+          lines,
+          {
+            name: rule.name,
+            type: 'pattern',
+            description: (rule as any).description,
+            category: (rule as any).category,
+          }
+        );
+        candidates.push(candidate);
+      }
+    }
+
+    for (const rule of this.rules.keywords) {
+      const flags = rule.case_sensitive ? 'g' : 'gi';
+      const pattern = rule.whole_word 
+        ? new RegExp(`\\b${this.escapeRegex(rule.match)}\\b`, flags)
+        : new RegExp(this.escapeRegex(rule.match), flags);
+      
+      const matches = this.findMatchesWithPosition(content, pattern, lines);
+      
+      for (const match of matches) {
+        const candidate = this.createCandidate(
+          candidateId++,
+          match,
+          fileAbsolutePath,
+          fileRelativePath,
+          lines,
+          {
+            name: `keyword:${rule.match}`,
+            type: 'keyword',
+            description: (rule as any).description,
+            category: (rule as any).category,
+          }
+        );
+        candidates.push(candidate);
+      }
+    }
+
+    return {
+      candidates,
+      originalContent: content,
+    };
+  }
+
+  private findMatchesWithPosition(
+    content: string, 
+    regex: RegExp, 
+    lines: string[]
+  ): Array<{ text: string; lineNumber: number; columnStart: number; columnEnd: number }> {
+    const matches: Array<{ text: string; lineNumber: number; columnStart: number; columnEnd: number }> = [];
+    let match: RegExpExecArray | null;
+    
+    while ((match = regex.exec(content)) !== null) {
+      const position = this.getLineAndColumn(content, match.index, lines);
+      matches.push({
+        text: match[0],
+        lineNumber: position.line,
+        columnStart: position.column,
+        columnEnd: position.column + match[0].length,
+      });
+    }
+    
+    return matches;
+  }
+
+  private getLineAndColumn(content: string, index: number, lines: string[]): { line: number; column: number } {
+    let charCount = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const lineLength = lines[i].length + 1;
+      if (charCount + lineLength > index) {
+        return {
+          line: i + 1,
+          column: index - charCount + 1,
+        };
+      }
+      charCount += lineLength;
+    }
+    return { line: lines.length, column: 1 };
+  }
+
+  private createCandidate(
+    id: number,
+    match: { text: string; lineNumber: number; columnStart: number; columnEnd: number },
+    fileAbsolutePath: string,
+    fileRelativePath: string,
+    lines: string[],
+    ruleInfo: { name: string; type: 'pattern' | 'keyword' | 'structure'; description?: string; category?: string }
+  ): AuditCandidate {
+    const contextLines = this.collectionOptions.contextLines || 5;
+    const contextBefore = this.extractContextBefore(lines, match.lineNumber, contextLines);
+    const contextAfter = this.extractContextAfter(lines, match.lineNumber, contextLines);
+
+    return {
+      id: `C${id.toString().padStart(3, '0')}`,
+      content: match.text,
+      fileAbsolutePath,
+      fileRelativePath,
+      lineNumber: match.lineNumber,
+      columnStart: match.columnStart,
+      columnEnd: match.columnEnd,
+      contextBefore,
+      contextAfter,
+      rule: ruleInfo,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  private extractContextBefore(lines: string[], lineNumber: number, contextLines: number): string {
+    const startLine = Math.max(0, lineNumber - contextLines - 1);
+    const endLine = lineNumber - 1;
+    return lines.slice(startLine, endLine).join('\n');
+  }
+
+  private extractContextAfter(lines: string[], lineNumber: number, contextLines: number): string {
+    const startLine = lineNumber;
+    const endLine = Math.min(lines.length, lineNumber + contextLines);
+    return lines.slice(startLine, endLine).join('\n');
   }
 
   getRules(): MergedRules {

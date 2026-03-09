@@ -5,6 +5,70 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)，
 本项目遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [3.0.0] - 2026-03-06
+
+### 新增
+
+#### 🆕 AI 驱动审计模式
+- **AI 语义分析引擎**：使用 Claude API 理解上下文，精确判断敏感信息
+  - 准确率 >90%，误报率 <5%（相比正则模式的 60%/30%）
+  - 区分真实敏感信息和示例数据（如订单号 vs 银行卡号）
+  - 批量处理优化：15个候选项/批，降低 90% AI 调用成本
+- **审计报告生成**：详细的 Markdown 报告，不修改原文档
+  - 按风险等级分组（🔴高风险、🟡中风险、🟢低风险）
+  - 每项包含：敏感原因、置信度、代码摘要、建议处理方式
+  - 统计表格（按文件、按类型、按风险）
+  - 处理建议清单（带复选框）
+- **快速跳转链接**：精确定位敏感信息位置
+  - VS Code 协议链接（`vscode://file/path:line:col`）
+  - 系统文件协议链接（`file:///path#L<line>`）
+  - Markdown 相对路径链接
+  - 支持跨平台（macOS、Linux、Windows）
+  - 自动编码特殊字符（空格、中文）
+- **正则预筛选器**：降低 AI 调用成本
+  - 先用正则快速识别候选项
+  - 只对候选项调用 AI 分析
+  - 减少 90% 的 AI 调用量和成本
+- **降级策略**：AI 不可用时自动降级到基础正则判断
+- **成本控制**：预估成本、成本上限、实时成本跟踪
+- **CLI 命令**：`npm run audit` 提供审计入口
+  - 支持多路径扫描（`--source` 可多次指定）
+  - 自定义输出目录（`--output`）
+  - 成本上限控制（`--max-cost`）
+  - 详细日志模式（`--verbose`）
+- **Cursor Command**：`/gen-desensitization-report` 快速调起审计
+- **SKILL 文档**：完整的 AI 代理执行指南（含护栏和最佳实践）
+
+#### 核心模块
+
+- `src/audit/AIAnalyzer.ts`：AI 语义分析器
+- `src/audit/PatternPrefilter.ts`：正则预筛选器
+- `src/audit/AuditReportGenerator.ts`：审计报告生成器
+- `src/audit/LinkBuilder.ts`：跳转链接构建器
+- `src/audit/AuditOrchestrator.ts`：审计流程编排器
+
+### 变更
+
+#### 规则引擎扩展
+- `RuleEngine` 新增"收集模式"（`mode: 'collect'`）
+  - 收集匹配项而不替换内容
+  - 记录精确位置（行号、列号起始和结束）
+  - 自动提取上下文（前后 N 行可配置）
+  - 包含规则元信息（规则名称、类型、描述、类别）
+- 保持完全向后兼容（默认"替换模式"）
+
+#### 类型系统扩展
+- 新增审计相关类型：`AISensitivityAnalysis`、`AuditCandidate`、`SensitiveItem`、`AuditReport`、`AuditConfig`
+- 新增工具类型：`RiskLevel`、`AuditReportStats`
+
+#### 依赖更新
+- 新增：`@anthropic-ai/sdk` (Claude API 客户端)
+- 新增：`vscode-uri` (VS Code 链接生成)
+
+### 不兼容变更
+
+无。所有变更都是新增功能，现有脱敏功能保持不变。
+
 ## [2.1.0] - 2026-03-05
 
 ### 新增

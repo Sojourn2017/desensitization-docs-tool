@@ -1,7 +1,7 @@
 {
   "name": "desensitization-docs-tool",
-  "version": "1.0.0",
-  "description": "AI-driven tool to desensitize work documents before backup",
+  "version": "3.0.0",
+  "description": "AI-driven tool to audit and desensitize sensitive information in documents",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -11,7 +11,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "example": "npm run build && node dist/../scripts/test-example.js",
     "validate:skills": "ts-node scripts/validate-skills.ts",
-    "validate:skills:cursor": "ts-node scripts/validate-skills.ts .cursor/skills"
+    "validate:skills:cursor": "ts-node scripts/validate-skills.ts .cursor/skills",
+    "audit": "ts-node src/cli/audit.ts",
+    "test:audit": "ts-node scripts/test-audit.ts"
   },
   "keywords": [
     "desensitization",
@@ -22,6 +24,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.78.0",
     "fs-extra": "^11.2.0",
     "js-yaml": "^4.1.0",
     "remark": "^15.0.1",
@@ -29,6 +32,7 @@
     "remark-stringify": "^11.0.0",
     "unified": "^11.0.4",
     "unist-util-visit": "^5.0.0",
+    "vscode-uri": "^3.1.0",
     "winston": "^3.11.0"
   },
   "devDependencies": {

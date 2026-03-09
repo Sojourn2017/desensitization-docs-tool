@@ -156,3 +156,78 @@ export interface TaskRequirement {
     }>;
   };
 }
+
+export type RiskLevel = 'high' | 'medium' | 'low';
+
+export interface AISensitivityAnalysis {
+  is_sensitive: boolean;
+  confidence: number;
+  category: string;
+  sub_category: string;
+  risk_level: RiskLevel;
+  reason: string;
+  evidence: string[];
+  suggested_action: string;
+}
+
+export interface AuditCandidate {
+  id: string;
+  content: string;
+  fileAbsolutePath: string;
+  fileRelativePath: string;
+  lineNumber: number;
+  lineEnd?: number;
+  columnStart?: number;
+  columnEnd?: number;
+  contextBefore: string;
+  contextAfter: string;
+  rule: {
+    name: string;
+    type: 'pattern' | 'keyword' | 'structure';
+    description?: string;
+    category?: string;
+  };
+  timestamp: string;
+}
+
+export interface SensitiveItem {
+  id: string;
+  candidate: AuditCandidate;
+  analysis: AISensitivityAnalysis;
+  links: {
+    vscode: string;
+    file: string;
+    relative: string;
+  };
+}
+
+export interface AuditReportStats {
+  totalItems: number;
+  byRiskLevel: Record<RiskLevel, number>;
+  byCategory: Record<string, number>;
+  byFile: Record<string, number>;
+  scanTimeMs: number;
+  estimatedCost: number;
+}
+
+export interface AuditReport {
+  reportId: string;
+  timestamp: string;
+  scanPaths: string[];
+  toolVersion: string;
+  aiModel: string;
+  stats: AuditReportStats;
+  items: SensitiveItem[];
+}
+
+export interface AuditConfig {
+  mode: 'audit' | 'desensitize';
+  apiKey?: string;
+  apiEndpoint?: string;
+  maxCost?: number;
+  allowFallback?: boolean;
+  verbose?: boolean;
+  outputDir?: string;
+  contextLines?: number;
+  batchSize?: number;
+}

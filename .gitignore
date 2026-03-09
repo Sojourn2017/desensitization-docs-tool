@@ -7,6 +7,10 @@ dist/
 # Task directories (contains sensitive information)
 tasks/
 
+# Audit reports (may contain sensitive information)
+desensitization-report/
+examples/test-audit-output/
+
 # Logs
 *.log
 logs/
