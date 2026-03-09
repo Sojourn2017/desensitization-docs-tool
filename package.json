@@ -1,0 +1,44 @@
+{
+  "name": "desensitization-docs-tool",
+  "version": "1.0.0",
+  "description": "AI-driven tool to desensitize work documents before backup",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "init": "ts-node scripts/init-ai.ts",
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "example": "npm run build && node dist/../scripts/test-example.js",
+    "validate:skills": "ts-node scripts/validate-skills.ts",
+    "validate:skills:cursor": "ts-node scripts/validate-skills.ts .cursor/skills"
+  },
+  "keywords": [
+    "desensitization",
+    "privacy",
+    "document-processing",
+    "ai-driven"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "fs-extra": "^11.2.0",
+    "js-yaml": "^4.1.0",
+    "remark": "^15.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-stringify": "^11.0.0",
+    "unified": "^11.0.4",
+    "unist-util-visit": "^5.0.0",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "^1.2.0",
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^9.0.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.11.0",
+    "inquirer": "^9.2.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.3.3"
+  }
+}

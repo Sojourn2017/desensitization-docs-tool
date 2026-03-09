@@ -1,0 +1,99 @@
+# Desensitization Task Requirement Document
+# This document defines what documents to desensitize and how
+# Created at: {{ timestamp }}
+
+task_info:
+  # Task identifier (auto-generated)
+  id: "{{ task_id }}"
+  
+  # Describe the purpose of this desensitization task
+  description: "请描述本次脱敏任务的目标，例如：备份项目文档、分享技术文档等"
+  
+  # Creation timestamp
+  created_at: "{{ timestamp }}"
+
+input:
+  # Define which documents to desensitize
+  sources:
+    # Example 1: Process all markdown files in a directory
+    - type: "directory"
+      path: "/path/to/your/docs"
+      recursive: true  # Include subdirectories
+      include_patterns: ["*.md"]  # Only process .md files
+      exclude_patterns: ["node_modules/**", "**/test/**"]  # Skip these
+    
+    # Example 2: Process a single specific file
+    # - type: "file"
+    #   path: "/path/to/specific/document.md"
+    
+    # You can add multiple sources
+    # - type: "directory"
+    #   path: "/another/docs/folder"
+    #   recursive: false
+    #   include_patterns: ["*.markdown"]
+
+rules:
+  # Use default rules from rules/default-rules.yaml
+  use_default: true
+  
+  # Optional: Reference your custom rules file
+  # If the file doesn't exist, it will be ignored
+  custom_rules_file: "rules/custom-rules.yaml"
+  
+  # Optional: Add temporary rules just for this task
+  # These rules will be applied in addition to default/custom rules
+  additional_keywords: []
+    # Example:
+    # - match: "MyCompany"
+    #   replace: "CompanyX"
+    #   case_sensitive: false
+    # - match: "ProjectAlpha"
+    #   replace: "ProjectX"
+    #   case_sensitive: true
+
+output:
+  # Preview directory (for review before finalization)
+  preview_dir: "tasks/{{ task_id }}/preview"
+  
+  # Final output directory (after user approval)
+  final_dir: "tasks/{{ task_id }}/output"
+  
+  # Preserve the original directory structure in output
+  preserve_structure: true
+  
+  # Optional: Add a watermark comment to desensitized files
+  add_watermark: false
+
+logs:
+  # Log file location (all logs are automatically desensitized)
+  log_file: "tasks/{{ task_id }}/execution.log"
+  
+  # Include detailed statistics in logs
+  include_statistics: true
+
+review:
+  # Enable generation of review report
+  enable_report: true
+  
+  # Report mode: "directory" or "single-file"
+  # directory: Generate separate reports for each file (recommended)
+  # single-file: Generate one large markdown file (legacy mode)
+  report_mode: "directory"
+  
+  # Number of context lines to show before and after each change
+  context_lines: 5
+  
+  # Number of characters to show in diff context (for single-file mode)
+  diff_context_chars: 50
+  
+  # How to group changes in reports
+  group_by: ["file"]  # Options: "file", "rule_type"
+
+history:
+  # Iteration history (automatically maintained by AI)
+  # Each time the task is regenerated, a new entry is added here
+  iterations: []
+  # Format:
+  # - timestamp: "2026-03-02T10:30:00Z"
+  #   changes: "Initial task creation"
+  #   feedback: ""

@@ -1,0 +1,255 @@
+# Cursor Rules for Desensitization Documentation Tool
+
+## Project Overview
+
+This is an AI-driven document desensitization tool. The project is designed to be maintained and executed entirely by AI agents through conversation.
+
+## Core Principles
+
+1. **Privacy First**: Never log or expose sensitive information
+2. **AI-Driven**: All operations performed through AI agent conversations
+3. **Interactive Workflow**: User reviews and approves before finalization
+4. **Extensible**: Easy to add new document types and rules
+
+## When Working on This Project
+
+### Code Style
+
+- Use TypeScript with strict typing
+- Prefer async/await over callbacks
+- Use descriptive variable names
+- Keep functions focused and single-purpose
+- Export all types from src/types/index.ts
+
+### File Organization
+
+- Core logic in src/core/
+- Document processors in src/processors/
+- Utilities in src/utils/
+- Keep rules as YAML (not hardcoded)
+
+### Testing Changes
+
+Before committing changes:
+1. Test with examples/sample-input.md
+2. Verify logs are desensitized
+3. Check no sensitive data leaked
+4. Ensure backward compatibility with existing requirement documents
+
+### Adding New Features
+
+#### New Document Type
+
+1. Create processor in src/processors/
+2. Extend DocumentProcessor base class
+3. Register in src/index.ts
+4. Add example in examples/
+5. Update README.md supported types
+
+#### New Rule Type
+
+1. Add to types in src/types/index.ts
+2. Implement in RuleEngine.ts
+3. Add examples to rules/*.yaml
+4. Document in docs/technical/OPENSPEC.md
+
+### Security Requirements
+
+**CRITICAL**: This tool handles sensitive information
+
+- All logs MUST be desensitized before writing
+- Use desensitizePath() for any file paths in logs
+- Never commit tasks/ directory
+- Never commit custom-rules.yaml
+- Test log output for leaks
+
+### AI Agent Guidelines
+
+When acting as an agent:
+
+1. **Planner Agent**:
+   - Read .cursor/skills/desensitize/SKILL.md
+   - Ask clarifying questions
+   - Generate clear requirement documents
+   - Use helpful comments in YAML
+
+2. **Executor Agent**:
+   - Read .cursor/skills/desensitize/SKILL.md
+   - Load and merge rules correctly
+   - Process documents using registered processors
+   - Log everything (desensitized)
+
+3. **Review Assistant**:
+   - Read .cursor/skills/review/SKILL.md
+   - Show comparisons when requested
+   - Update requirement history
+   - Never approve without user confirmation
+
+### Common Tasks
+
+**Creating a new task**:
+- Use generateTaskId() from utils
+- Copy template from templates/task-requirement.yaml
+- Replace {{ task_id }} and {{ timestamp }}
+- Create directory structure
+
+**Executing desensitization**:
+- Load requirement with loadTaskRequirement()
+- Merge rules with RuleEngine.merge()
+- Process with appropriate processor
+- Save to preview directory first
+
+**Finalizing**:
+- Only after user approval
+- Copy preview/ to output/
+- Update execution.log
+- Never skip user confirmation
+
+### Error Handling
+
+- Graceful degradation: Skip failed files, continue processing
+- Log errors (desensitized)
+- Return partial results
+- Never crash the entire task for one file
+
+### Documentation Standards
+
+- README.md: User-facing, beginner-friendly
+- USAGE.md: Detailed usage scenarios
+- docs/technical/OPENSPEC.md: Technical specifications
+- .cursor/AGENTS.md: AI workflow definitions
+- .cursor/AI_README.md: AI quick reference
+- .skills/: Step-by-step instructions for AI
+- docs/project/: Project status and overview
+
+### Documentation Creation Rules
+
+**IMPORTANT - Prevent Documentation Bloat**:
+
+1. **DO NOT create summary/status documents without explicit user request**
+   - Never create: PROJECT_SUMMARY.md, COMPLETION_REPORT.md, VERIFICATION_*.md, STATUS_*.md, etc.
+   - These create clutter and duplication
+   - Exception: Initial project setup (already done)
+
+2. **Before creating ANY new .md file in root directory**:
+   - Ask user: "Do you want me to create [filename]?"
+   - Explain what it would contain
+   - Wait for explicit approval
+   - Consider if existing docs already cover this
+
+3. **Existing documentation is sufficient**:
+   - User docs: README, QUICKSTART, USAGE
+   - Technical: ARCHITECTURE, docs/technical/OPENSPEC.md
+   - Project: docs/project/PROJECT_STATUS.md, PROJECT_OVERVIEW.md
+   - AI: .cursor/AGENTS.md, AI_README.md, .cursor/skills/
+   - DO NOT duplicate or create variations of these
+
+4. **When user asks for project status/summary**:
+   - Update docs/project/PROJECT_STATUS.md (existing file)
+   - Do NOT create new summary files
+   - Point user to relevant existing docs
+
+5. **Task-specific documentation**:
+   - Task execution logs → tasks/[task_id]/execution.log (OK)
+   - Task requirements → tasks/[task_id]/requirement.yaml (OK)
+   - These are data, not documentation
+
+6. **If updating project significantly**:
+   - Update CHANGELOG.md (version history)
+   - Update docs/project/PROJECT_STATUS.md (current state)
+   - Update relevant technical docs if interfaces changed
+   - DO NOT create new summary documents
+
+### Commits
+
+When making commits:
+- Use descriptive messages
+- Reference issue numbers if applicable
+- Don't commit tasks/ or custom-rules.yaml
+- Keep commits focused
+
+## Project Philosophy
+
+This tool is built for:
+- **Trust**: Users control everything through requirement documents
+- **Transparency**: Clear logs and iteration history
+- **Flexibility**: Rules are data, not code
+- **Safety**: Multiple review cycles before finalization
+
+## Questions to Consider
+
+When adding features, ask:
+- Does this maintain privacy guarantees?
+- Is it configurable through requirement documents?
+- Can AI agents execute it conversationally?
+- Is it extensible for future needs?
+- Does it preserve the review workflow?
+
+## Language and Documentation Standards
+
+**This project targets Chinese users and developers. Use Chinese for all user-facing and developer-facing content while keeping technical terminology in English.**
+
+### Language Usage Rules
+
+**Use Chinese (中文) for**:
+- User documentation (README, QUICKSTART, USAGE)
+- Developer documentation (ARCHITECTURE, CONTRIBUTING, OPENSPEC)
+- AI configuration documents (AGENTS, Skills, AI_README)
+- Project management documents
+- YAML configuration comments (users need to edit these)
+- Code comments (helps Chinese developers)
+- Log output (execution.log)
+- Content generated for users
+- Commit messages (acceptable for internal Chinese teams)
+
+**Keep English for**:
+- Variable names, function names, class names
+- Technical terms: TypeScript, Markdown, YAML, JSON, API, REST, JWT, Regex
+- Class/Interface names: RuleEngine, DocumentProcessor, MarkdownProcessor, Logger
+- Type names: MergedRules, RulesConfig, ProcessResult
+- File paths and directory names
+- Command line commands
+- Code syntax and structure
+
+### Examples of Correct Style
+
+✅ Correct:
+- "使用 `RuleEngine.merge()` 方法合并脱敏规则"
+- "Markdown 文档处理器实现了 `DocumentProcessor` 接口"
+- "调用 `loadRulesFromFile()` 函数加载 YAML 配置文件"
+- "在 `src/core/` 目录下创建核心模块"
+
+❌ Incorrect:
+- "使用 `规则引擎.合并()` 方法合并脱敏规则" (Don't translate class/method names)
+- "标记降文档处理器实现了文档处理器接口" (Don't translate technical terms)
+- "在源码/核心/目录下创建核心模块" (Don't translate paths)
+
+### AI Generation Requirements
+
+When generating content:
+- Use Chinese for user messages and explanations
+- Use Chinese for documentation content
+- Use Chinese for YAML comments and descriptions
+- Use Chinese for log messages
+- Keep code identifiers in English
+- Keep technical terminology in English
+- Maintain consistency with these standards
+
+### Why This Approach
+
+- **AI Understanding**: Claude has excellent Chinese language support
+- **User Experience**: Chinese users read more efficiently in their native language
+- **Technical Precision**: English technical terms are universally understood
+- **Code Quality**: Not affected by documentation language choice
+- **Consistency**: Unified language approach across the project
+
+## Resources
+
+- Technical specs: docs/technical/OPENSPEC.md
+- AI workflows: .cursor/AGENTS.md
+- AI quick reference: .cursor/AI_README.md
+- Execution guide: .cursor/skills/desensitize/SKILL.md
+- Review guide: .cursor/skills/review/SKILL.md
+- Project status: docs/project/PROJECT_STATUS.md
+- OpenSpec workflow: docs/OPENSPEC_QUICKSTART.md
+- OpenSpec integration: docs/OPENSPEC_INTEGRATION.md

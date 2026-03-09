@@ -1,0 +1,73 @@
+# Custom Desensitization Rules (Example)
+# Copy this file to custom-rules.yaml and customize for your needs
+# Custom rules take priority over default rules
+
+version: "1.0"
+priority: 10
+
+# Add your custom patterns
+patterns:
+  - name: "employee_id"
+    pattern: '\b[Ee]mp-?\d{6}\b'
+    replacement: "[EMPLOYEE_ID]"
+    enabled: true
+    
+  - name: "internal_project_code"
+    pattern: 'PROJ-[A-Z]{2}-\d{4}'
+    replacement: "[PROJECT_CODE]"
+    enabled: true
+
+# Add your custom keywords
+keywords:
+  # Company names
+  - match: "Acme Corporation"
+    replace: "CompanyX"
+    case_sensitive: false
+    
+  - match: "内部项目代号"
+    replace: "InternalProject"
+    case_sensitive: false
+    
+  # People names
+  - match: "张三"
+    replace: "Employee001"
+    case_sensitive: false
+    
+  - match: "李四"
+    replace: "Employee002"
+    case_sensitive: false
+    
+  # Product names
+  - match: "SecretProductName"
+    replace: "ProductX"
+    case_sensitive: true
+
+# Override default structural rules
+structures:
+  # Keep Python code blocks (override default masking)
+  - type: "code_block"
+    action: "keep"
+    languages: ["python", "javascript"]
+    
+  # Remove specific internal paths
+  - type: "image_path"
+    action: "replace"
+    pattern: '/company/internal/assets/'
+    replacement: '/assets/'
+
+# Rule-specific notes
+metadata:
+  description: "Custom rules for your organization"
+  notes: |
+    Tips for defining custom rules:
+    
+    1. Use higher priority (10+) to override defaults
+    2. Test patterns with online regex tools first
+    3. Be specific to avoid false positives
+    4. Document why each rule exists
+    
+    Example use cases:
+    - Company-specific terminology
+    - Internal project names
+    - Employee identifiers
+    - Custom credential formats

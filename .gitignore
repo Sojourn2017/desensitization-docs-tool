@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Task directories (contains sensitive information)
+tasks/
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Custom rules (may contain sensitive patterns)
+rules/custom-rules.yaml
+
+# AI tool specific directories (created by npm run init)
+.cursor/
+.claude/
+.skills/
+.cursorrules
+
+# Keep the generic AI configuration source
+!ai-config/
+
+# OpenSpec - ignore active changes, archive is optional
+openspec/changes/
+
+# opensrc - source code for packages
+opensrc/

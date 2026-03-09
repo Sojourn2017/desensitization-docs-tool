@@ -1,0 +1,17 @@
+# Custom rules for desentask_20260305_160114
+# 针对本次任务的自定义规则配置
+# 
+# 目的：修复 phone_international 规则的误报问题
+# - 禁用 phone_international（会误判日期和 Markdown checkbox）
+# - 保留更精确的中国手机号规则
+
+version: "1.0"
+priority: 10  # 高于默认规则的优先级
+
+patterns:
+  # 禁用国际电话规则（误报率高）
+  - name: "phone_international"
+    pattern: '\+?\d{1,3}[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}'
+    replacement: "[PHONE_REDACTED]"
+    enabled: false  # 明确禁用
+    description: "国际电话号码（已禁用 - 误报率高）"

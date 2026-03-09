@@ -1,0 +1,49 @@
+# Example Task Requirement Document
+# This shows how to configure a desensitization task
+
+task_info:
+  id: "desentask_example"
+  description: "Desensitize sample documentation for external sharing"
+  created_at: "2026-03-02T10:00:00Z"
+
+input:
+  sources:
+    - type: "file"
+      path: "examples/sample-input.md"
+
+rules:
+  use_default: true
+  custom_rules_file: "rules/custom-rules.yaml"
+  
+  additional_keywords:
+    - match: "ProjectAlpha"
+      replace: "ProjectX"
+      case_sensitive: false
+    
+    - match: "Acme Corporation"
+      replace: "CompanyX"
+      case_sensitive: false
+    
+    - match: "张三"
+      replace: "Employee001"
+      case_sensitive: false
+    
+    - match: "李四"
+      replace: "Employee002"
+      case_sensitive: false
+
+output:
+  preview_dir: "examples/preview"
+  final_dir: "examples/output"
+  preserve_structure: false
+  add_watermark: false
+
+logs:
+  log_file: "examples/execution.log"
+  include_statistics: true
+
+history:
+  iterations:
+    - timestamp: "2026-03-02T10:00:00Z"
+      changes: "Initial example task creation"
+      feedback: "Example task for testing and demonstration"

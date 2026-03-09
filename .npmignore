@@ -1,0 +1,27 @@
+# Source files
+src/
+tsconfig.json
+
+# Test and example files
+examples/
+tests/
+
+# Development files
+.cursor/
+.skills/
+
+# Task data
+tasks/
+
+# Documentation (keep only README)
+USAGE.md
+CONTRIBUTING.md
+OPENSPEC.md
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
